@@ -8,36 +8,75 @@ To write a python program for creating Chat using TCP Sockets Links.
  server
 4. Send and receive the message using the send function in socket.
 ## PROGRAM
-## server.py
+CLIENT
 ```
+
 import socket
-s=socket.socket()
-s.bind(('localhost',8000))
-s.listen(5)
-c,addr=s.accept()
+
+# Create client socket
+c = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+
+# Connect to server
+c.connect(('localhost', 12345))
+
+print("Connected to server")
+
 while True:
-    ClientMessage=c.recv(1024).decode()
-    print("Client > ",ClientMessage)
-    msg=input("Server > ")
+    # Send message to server
+    msg = input("Client: ")
     c.send(msg.encode())
+
+    if msg.lower() == "exit":
+        break
+
+    # Receive message from server
+    reply = c.recv(1024).decode()
+    print("Server:", reply)
+
+    if reply.lower() == "exit":
+        break
+
+c.close()
 ```
-## client.py
+SERVER
 ```
+
 import socket
-s=socket.socket()
-s.connect(('localhost',8000))
+
+# Create server socket
+s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+
+# Bind IP address and port
+s.bind(('localhost', 12345))
+
+# Listen for client connection
+s.listen(1)
+print("Server waiting for connection...")
+
+# Accept client connection
+conn, addr = s.accept()
+print("Client connected:", addr)
+
 while True:
-    msg=input("Client > ")
-    s.send(msg.encode())
-    print("Server > ",s.recv(1024).decode())
+    # Receive message from client
+    msg = conn.recv(1024).decode()
+    print("Client:", msg)
+
+    if msg.lower() == "exit":
+        break
+
+    # Send message to client
+    reply = input("Server: ")
+    conn.send(reply.encode())
+
+    if reply.lower() == "exit":
+        break
+
+conn.close()
+s.close()
 ```
 ## OUPUT
-## server.py
-<img width="619" height="242" alt="image" src="https://github.com/user-attachments/assets/3ecf721f-2f69-489d-8c0f-bd57ba0d0dc7" />
-
-## client.py
-<img width="628" height="273" alt="image" src="https://github.com/user-attachments/assets/6dd62960-2a56-4f8f-92c7-d7d9e6e746bf" />
-
+<img width="1920" height="1080" alt="image" src="https://github.com/user-attachments/assets/b6df9712-4d21-439e-8ded-edfb94eb2e82" />
 
 ## RESULT
 Thus, the python program for creating Chat using TCP Sockets Links was successfully 
